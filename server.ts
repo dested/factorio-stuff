@@ -49,7 +49,10 @@ async function createServer() {
   const indexProd = isProd ? fs.readFileSync(resolve('./dist/client/index.html'), 'utf-8') : ''
 
   app.use(async (req, res) => {
-    if (req.method !== 'GET' || LOOKS_LIKE_FILE.test(req.path)) {
+    // HEAD is answered like GET (express strips the body) — link unfurlers and
+    // uptime checks use it, and 404ing them would be a lie about the page.
+    const navigational = req.method === 'GET' || req.method === 'HEAD'
+    if (!navigational || LOOKS_LIKE_FILE.test(req.path)) {
       res.status(404).type('txt').end('Not found')
       return
     }
