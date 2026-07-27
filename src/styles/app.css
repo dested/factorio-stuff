@@ -1,0 +1,222 @@
+@import 'tailwindcss';
+
+/* --------------------------------------------------------------------------
+   Industrial dark. Two accents only: amber for signal, steel-blue for data.
+   Everything decorative on this page is CSS or inline SVG — no images ship
+   with the site, and the only pictures are the map renders themselves.
+   -------------------------------------------------------------------------- */
+
+@theme {
+  --color-base: #0a0b0c;
+  --color-panel: #111315;
+  --color-panel-2: #171a1d;
+  --color-line: #24292e;
+  --color-line-2: #383f45;
+  --color-ink: #e7eaec;
+  --color-muted: #8c949b;
+  --color-signal: #f0a437;
+  --color-signal-dim: #6d4b16;
+  --color-data: #7cb6c6;
+
+  --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif;
+  --font-mono:
+    ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-base);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Chunk grid: 32px cells for Factorio's 32-tile chunk, brightened every
+     fourth line. Fixed and very faint — it should read as drafting paper. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(124, 182, 198, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(124, 182, 198, 0.055) 1px, transparent 1px),
+      linear-gradient(to right, rgba(124, 182, 198, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(124, 182, 198, 0.03) 1px, transparent 1px);
+    background-size:
+      128px 128px,
+      128px 128px,
+      32px 32px,
+      32px 32px;
+    mask-image: radial-gradient(ellipse 100% 60% at 50% 0%, #000 0%, transparent 78%);
+  }
+
+  ::selection {
+    background: var(--color-signal);
+    color: #0a0b0c;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Small uppercase monospace label — the page's connective tissue. */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  /* Panel with drafting-style corner ticks on the two outer corners. */
+  .panel {
+    position: relative;
+    background: var(--color-panel);
+    border: 1px solid var(--color-line);
+  }
+
+  .panel::before,
+  .panel::after {
+    content: '';
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-color: var(--color-line-2);
+    transition: border-color 0.2s ease;
+  }
+
+  .panel::before {
+    top: -1px;
+    left: -1px;
+    border-top: 2px solid;
+    border-left: 2px solid;
+  }
+
+  .panel::after {
+    bottom: -1px;
+    right: -1px;
+    border-bottom: 2px solid;
+    border-right: 2px solid;
+  }
+
+  .panel:hover::before,
+  .panel:hover::after {
+    border-color: var(--color-signal);
+  }
+
+  /* Conveyor: chevrons that travel left to right, used as a section rule.
+     One inline SVG tile, moved with background-position. */
+  .conveyor {
+    height: 18px;
+    background-repeat: repeat-x;
+    background-size: 24px 18px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='18' viewBox='0 0 24 18'%3E%3Cpath d='M2 3 L10 9 L2 15' fill='none' stroke='%23383f45' stroke-width='2' stroke-linecap='square'/%3E%3Cpath d='M14 3 L22 9 L14 15' fill='none' stroke='%23383f45' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E");
+    animation: belt 1.6s linear infinite;
+    opacity: 0.85;
+  }
+
+  @keyframes belt {
+    to {
+      background-position: 24px 0;
+    }
+  }
+
+  /* Hazard stripe — reserved for the one section about things that failed. */
+  .hazard {
+    height: 4px;
+    background-image: repeating-linear-gradient(
+      45deg,
+      var(--color-signal-dim) 0px,
+      var(--color-signal-dim) 8px,
+      transparent 8px,
+      transparent 16px
+    );
+  }
+
+  /* The map mosaic: zoom-0 tiles laid out in their true grid and fit inside the
+     card window, never cropped — a tall save has to look tall. The grid's size
+     is set inline as a definite percentage of the window (see Mosaic in
+     home.tsx) so the 1fr tracks have a height to resolve against. */
+  .mosaic-window {
+    position: relative;
+    overflow: hidden;
+    background: #05070a;
+  }
+
+  .mosaic {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: grid;
+    gap: 0;
+    transition: transform 0.5s cubic-bezier(0.2, 0, 0.2, 1);
+  }
+
+  .mosaic img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .map-card:hover .mosaic {
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+
+  /* Readout rows: label left, monospace value right, hairline between. */
+  .readout {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.3125rem 0;
+    border-bottom: 1px dotted color-mix(in srgb, var(--color-line-2) 70%, transparent);
+  }
+
+  .readout:last-child {
+    border-bottom: 0;
+  }
+
+  .readout dt {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .readout dd {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--color-ink);
+    text-align: right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .conveyor {
+    animation: none;
+  }
+
+  .mosaic,
+  .map-card:hover .mosaic {
+    transition: none;
+    transform: translate(-50%, -50%);
+  }
+}

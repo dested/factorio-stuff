@@ -1,0 +1,20 @@
+node_modules
+dist
+.vite
+.cache
+
+# env
+.env
+.env.*
+
+# editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# os
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
