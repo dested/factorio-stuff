@@ -303,8 +303,8 @@ export function HomePage() {
         </h1>
         <p className="text-muted mt-6 max-w-2xl text-lg leading-relaxed">
           Seven rendered factories you can pan and zoom at full resolution, four mods that turn the
-          game into something else, and one experiment whose README is an apology. Every number on
-          this page was read out of the save's own metadata.
+          game into something else, and one experiment whose README is an apology. Every number
+          about the maps was read out of the save's own metadata, not estimated.
         </p>
 
         <dl className="border-line mt-12 grid grid-cols-2 border-t border-l sm:grid-cols-3 lg:grid-cols-5">

@@ -36,7 +36,7 @@ export function Layout() {
   return (
     <div className="relative z-10 flex min-h-screen flex-col">
       <header className="border-line bg-base/85 sticky top-0 z-50 border-b backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:gap-6 sm:px-8">
           <a href="#top" className="text-signal flex items-center gap-2.5">
             <Mark />
             <span className="font-mono text-sm font-semibold tracking-[0.2em] uppercase">
@@ -51,7 +51,7 @@ export function Layout() {
               <a
                 key={item.href}
                 href={item.href}
-                className="text-muted hover:text-ink hover:bg-panel-2 px-2.5 py-1.5 font-mono text-xs tracking-[0.12em] uppercase transition-colors sm:px-3">
+                className="text-muted hover:text-ink hover:bg-panel-2 px-1.5 py-1.5 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors sm:px-3 sm:text-xs sm:tracking-[0.12em]">
                 {item.label}
               </a>
             ))}

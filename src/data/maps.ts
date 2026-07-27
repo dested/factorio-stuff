@@ -55,7 +55,7 @@ export const MAPS: FactorioMap[] = [
     stations: 13,
     tiles: { x: [-1, 2], y: [-3, 0] },
     blurb:
-      'The long one. Thirteen train stations and a factory that runs almost two and a half kilometres east to west — the only save here that outgrew walking distance.',
+      'The long one. Thirteen train stations across a rendered area three kilometres wide — the only save here with a rail network rather than a couple of ore runs.',
   },
   {
     slug: 'full112',
@@ -69,7 +69,7 @@ export const MAPS: FactorioMap[] = [
     stations: 5,
     tiles: { x: [-2, 1], y: [-2, 1] },
     blurb:
-      'The full render of the "horse" world — same seed, same save, but captured across the whole explored area instead of just the built-up column.',
+      'The same run as horse, ten in-game minutes later, captured across the whole explored area instead of just the built-up column. Seven times the ground, the same factory.',
   },
   {
     slug: 'horse',
@@ -108,7 +108,7 @@ export const MAPS: FactorioMap[] = [
     stations: 0,
     tiles: { x: [-3, -2], y: [-1, 0] },
     blurb:
-      'Built a long way from spawn — the whole rendered area sits over two thousand tiles west of the origin. No trains at all; everything here is belts.',
+      'Built a long way from spawn: the nearest corner of the render is still 1,248 tiles west of the origin. No train stations at all — everything here moves on belts.',
   },
   {
     slug: '33',
@@ -121,7 +121,7 @@ export const MAPS: FactorioMap[] = [
     stations: 0,
     tiles: { x: [-2, 0], y: [-1, 0] },
     blurb:
-      'A wide, shallow build that grew sideways along a band of ore rather than outward from a core. Later save on the same world as 100gold.',
+      'Wide and shallow — 1,792 tiles across and only 768 deep, so it grew sideways rather than outward from a core. Same seed as 100gold, twice as far in.',
   },
   {
     slug: '100gold',
@@ -134,7 +134,7 @@ export const MAPS: FactorioMap[] = [
     stations: 0,
     tiles: { x: [-2, 0], y: [-1, 0] },
     blurb:
-      'The shortest run in the set, and the earlier half of the world that became 33 — useful mostly as a before picture.',
+      'The shortest run in the set at twelve hours, on the same seed as 33 — which makes it a fairly good before picture.',
   },
 ]
 
