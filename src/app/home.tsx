@@ -310,9 +310,11 @@ export function HomePage() {
         <dl className="border-line mt-12 grid grid-cols-2 border-t border-l sm:grid-cols-3 lg:grid-cols-5">
           {stats.map((s) => (
             <div key={s.label} className="border-line border-r border-b px-5 py-5">
-              <dd className="font-mono text-3xl leading-none font-semibold tracking-tight">
+              {/* "2.0.66" at text-3xl is wider than a two-up cell on a 320px
+                  screen, so the value steps down with the grid. */}
+              <dd className="font-mono text-2xl leading-none font-semibold tracking-tight sm:text-3xl">
                 {s.value}
-                {s.unit && <span className="text-muted ml-1 text-lg">{s.unit}</span>}
+                {s.unit && <span className="text-muted ml-1 text-base sm:text-lg">{s.unit}</span>}
               </dd>
               <dt className="label mt-3 block">{s.label}</dt>
             </div>
