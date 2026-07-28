@@ -13,7 +13,16 @@ import {
   worldCount,
   type FactorioMap,
 } from '~/data/maps'
-import { MODS, MOD_URL, SCRAP, type Mod } from '~/data/mods'
+import {
+  MODS,
+  MOD_URL,
+  SCRAP,
+  type DeltaBlock,
+  type Mod,
+  type ReadmeBlock,
+  type RosterBlock,
+  type SnippetBlock,
+} from '~/data/mods'
 
 const num = (n: number) => n.toLocaleString('en-US')
 
@@ -165,19 +174,25 @@ function Readout({ map }: { map: FactorioMap }) {
   )
 }
 
+function Arrow() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3 w-3" aria-hidden="true">
+      <path
+        d="M2 8h11M9 4l4 4-4 4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="square"
+      />
+    </svg>
+  )
+}
+
 function OpenLabel() {
   return (
     <span className="text-signal inline-flex items-center gap-2 font-mono text-xs tracking-[0.14em] uppercase">
       Open viewer
-      <svg viewBox="0 0 16 16" className="h-3 w-3" aria-hidden="true">
-        <path
-          d="M2 8h11M9 4l4 4-4 4"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="square"
-        />
-      </svg>
+      <Arrow />
     </span>
   )
 }
@@ -233,52 +248,143 @@ function MapCard({ map }: { map: FactorioMap }) {
   )
 }
 
-function ModCard({ mod }: { mod: Mod }) {
+/** Label-and-meaning pairs lifted out of a README table or bullet list. */
+function Roster({ block }: { block: RosterBlock }) {
   return (
-    <article className="panel flex flex-col gap-5 p-6 sm:p-8">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="text-2xl font-semibold tracking-tight">{mod.name}</h3>
-        <span className="label">{mod.built}</span>
-      </div>
-      <p className="text-signal font-mono text-sm">{mod.kicker}</p>
-      <p className="text-muted text-sm leading-relaxed">{mod.body}</p>
-
-      <div className="border-signal-dim border-l-2 pl-4">
-        <p className="label">The idea</p>
-        <p className="mt-2 text-sm leading-relaxed">{mod.note}</p>
-      </div>
-
-      <ul className="flex flex-wrap gap-2">
-        {mod.facts.map((f) => (
-          <li
-            key={f}
-            className="border-line bg-panel-2 text-muted border px-2.5 py-1 font-mono text-xs">
-            {f}
-          </li>
+    <div>
+      <p className="label">{block.caption}</p>
+      <dl className="border-line mt-4 border-t">
+        <div className="spec-head">
+          <dt>{block.head[0]}</dt>
+          <dd>{block.head[1]}</dd>
+        </div>
+        {block.rows.map(([term, meaning]) => (
+          <div key={term} className="spec">
+            <dt>{term}</dt>
+            <dd>{meaning}</dd>
+          </div>
         ))}
-      </ul>
+      </dl>
+    </div>
+  )
+}
 
-      <div className="mt-auto flex flex-wrap items-end justify-between gap-4 pt-1">
-        {mod.lineage ? (
-          <p className="text-muted max-w-[22ch] font-mono text-xs leading-relaxed">{mod.lineage}</p>
-        ) : (
-          <span />
-        )}
+function Snippet({ block }: { block: SnippetBlock }) {
+  return (
+    <div>
+      <p className="label">{block.caption}</p>
+      <pre className="snippet mt-4">
+        <code>
+          {block.lines.map((line, i) => (
+            <span key={i} className={i === block.mark ? 'is-mark' : undefined}>
+              {line || ' '}
+            </span>
+          ))}
+        </code>
+      </pre>
+      <p className="text-muted mt-3 font-mono text-xs">{block.file}</p>
+    </div>
+  )
+}
+
+/** Two measured numbers drawn against the larger of the pair, so the gap is the point. */
+function Delta({ block }: { block: DeltaBlock }) {
+  const max = Math.max(block.before.value, block.after.value)
+  const bars = [
+    { ...block.before, tone: 'is-before' },
+    { ...block.after, tone: 'is-after' },
+  ]
+  return (
+    <div>
+      <p className="label">{block.caption}</p>
+      <div className="mt-4 flex flex-col gap-4">
+        {bars.map((bar) => (
+          <div key={bar.label}>
+            <div className="flex items-baseline justify-between gap-4">
+              <span className="text-muted font-mono text-xs">{bar.label}</span>
+              <span className="font-mono text-sm">{bar.value}</span>
+            </div>
+            <div className={`bar mt-2 ${bar.tone}`}>
+              <span style={{ width: `${(bar.value / max) * 100}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="text-muted mt-3 font-mono text-xs">{block.unit}</p>
+      <p className="text-muted mt-4 text-sm leading-relaxed">{block.note}</p>
+    </div>
+  )
+}
+
+function Extract({ block }: { block: ReadmeBlock }) {
+  if (block.kind === 'roster') return <Roster block={block} />
+  if (block.kind === 'snippet') return <Snippet block={block} />
+  return <Delta block={block} />
+}
+
+/**
+ * One mod, full width: a masthead, the pitch beside the README's own words, then
+ * the extracts from that README laid out side by side. The mods are the thing
+ * Sal actually built, so they get the page's whole measure rather than a card.
+ */
+function ModRecord({ mod }: { mod: Mod }) {
+  return (
+    <article className="panel">
+      <header className="border-line flex flex-wrap items-end justify-between gap-x-10 gap-y-6 border-b p-6 sm:p-8">
+        <div className="min-w-0">
+          <h3 className="text-3xl font-semibold tracking-tight sm:text-4xl">{mod.name}</h3>
+          <p className="text-signal mt-3 font-mono text-sm sm:text-base">{mod.kicker}</p>
+        </div>
+        <div className="flex flex-col items-start gap-3 sm:items-end">
+          <span className="label">{mod.built}</span>
+          <ul className="flex flex-wrap gap-2 sm:justify-end">
+            {mod.facts.map((f) => (
+              <li
+                key={f}
+                className="border-line bg-panel-2 text-muted border px-2.5 py-1 font-mono text-xs">
+                {f}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </header>
+
+      <div className="border-line grid border-b lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="border-line flex flex-col gap-6 border-b p-6 sm:p-8 lg:border-r lg:border-b-0">
+          <p className="text-lg leading-relaxed">{mod.body}</p>
+          <div className="border-signal-dim border-l-2 pl-5">
+            <p className="label">The idea</p>
+            <p className="text-muted mt-2 leading-relaxed">{mod.note}</p>
+          </div>
+          {mod.lineage && <p className="label mt-auto normal-case">{mod.lineage}</p>}
+        </div>
+        <figure className="bg-panel-2 flex flex-col justify-center gap-5 p-6 sm:p-8">
+          <blockquote className="text-data text-base leading-relaxed sm:text-lg">
+            “{mod.quote}”
+          </blockquote>
+          <figcaption className="label">From the README</figcaption>
+        </figure>
+      </div>
+
+      <div className="border-line grid lg:grid-cols-2">
+        {mod.blocks.map((block, i) => (
+          <div
+            key={i}
+            className={`border-line p-6 sm:p-8 ${i === 0 ? 'border-b lg:border-r lg:border-b-0' : ''}`}>
+            <Extract block={block} />
+          </div>
+        ))}
+      </div>
+
+      <footer className="border-line flex flex-wrap items-center justify-between gap-4 border-t px-6 py-4 sm:px-8">
+        <span className="text-muted font-mono text-xs">dested/{mod.repo}</span>
         <a
           href={MOD_URL(mod.repo)}
           className="text-signal hover:text-ink inline-flex items-center gap-2 font-mono text-xs tracking-[0.14em] uppercase transition-colors">
           Source
-          <svg viewBox="0 0 16 16" className="h-3 w-3" aria-hidden="true">
-            <path
-              d="M2 8h11M9 4l4 4-4 4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="square"
-            />
-          </svg>
+          <Arrow />
         </a>
-      </div>
+      </footer>
     </article>
   )
 }
@@ -330,12 +436,14 @@ export function HomePage() {
         <SectionHead id="mods" index="01" title="Mods and scenarios">
           Factorio ships a Lua API good enough to build a different game on top of it. Four attempts
           in two lineages — a tower defense and a Bed Wars — each built once, then rebuilt from
-          scratch when the first version made it obvious what the design was actually about.
+          scratch when the first version made it obvious what the design was actually about. The
+          quotes and the tables below are lifted from each repo's own README, which is where the
+          design arguments are written down.
         </SectionHead>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-2">
+        <div className="mt-10 flex flex-col gap-12 sm:gap-16">
           {MODS.map((m) => (
-            <ModCard key={m.repo} mod={m} />
+            <ModRecord key={m.repo} mod={m} />
           ))}
         </div>
       </section>

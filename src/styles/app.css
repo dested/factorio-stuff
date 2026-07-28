@@ -174,6 +174,110 @@
     transform: translate(-50%, -50%) scale(1.04);
   }
 
+  /* Spec rows: a README table, set as a definition list. The term column is
+     fixed and monospace so four stacked rosters share one optical gutter; it
+     drops above the meaning on narrow screens rather than squeezing to 4ch. */
+  .spec,
+  .spec-head {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.125rem 1.25rem;
+    padding: 0.6875rem 0;
+    border-bottom: 1px dotted color-mix(in srgb, var(--color-line-2) 70%, transparent);
+  }
+
+  @media (min-width: 30rem) {
+    .spec,
+    .spec-head {
+      grid-template-columns: minmax(6rem, 10ch) 1fr;
+    }
+  }
+
+  /* Column headings only earn their space once the columns exist. */
+  .spec-head {
+    display: none;
+  }
+
+  @media (min-width: 30rem) {
+    .spec-head {
+      display: grid;
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+    }
+  }
+
+  .spec-head dt,
+  .spec-head dd {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .spec dt {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--color-data);
+  }
+
+  .spec dd {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+
+  .spec:last-child {
+    border-bottom: 0;
+  }
+
+  /* Code extract. Scrolls on its own rather than widening the record. */
+  .snippet {
+    background: var(--color-base);
+    border: 1px solid var(--color-line);
+    padding: 1rem 1.125rem;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.7;
+    color: var(--color-muted);
+  }
+
+  .snippet code {
+    display: block;
+    min-width: max-content;
+  }
+
+  .snippet code span {
+    display: block;
+    white-space: pre;
+  }
+
+  /* The one line the extract exists to show. */
+  .snippet code span.is-mark {
+    color: var(--color-signal);
+  }
+
+  /* Before/after bar, drawn to scale against the larger value. */
+  .bar {
+    height: 0.5rem;
+    background: var(--color-panel-2);
+    border: 1px solid var(--color-line);
+  }
+
+  .bar span {
+    display: block;
+    height: 100%;
+  }
+
+  .bar.is-before span {
+    background: var(--color-line-2);
+  }
+
+  .bar.is-after span {
+    background: var(--color-signal);
+  }
+
   /* Readout rows: label left, monospace value right, hairline between. */
   .readout {
     display: flex;
