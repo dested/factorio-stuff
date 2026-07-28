@@ -1,7 +1,7 @@
 # factorio-stuff
 
 The landing page at **[factorio.dested.com](https://factorio.dested.com)** — a catalogue of my
-Factorio maps, mods, and one experiment that didn't work.
+Factorio mods, maps, and one experiment that didn't work.
 
 ## What it is
 
@@ -38,7 +38,7 @@ src/
   index.tsx            hydrateRoot
   app/routes.tsx       one route: / under a layout
   app/layout.tsx       sticky header + footer
-  app/home.tsx         the whole page — hero, maps, mods, rig, scrap
+  app/home.tsx         the whole page — hero, mods, maps, rig, scrap
   data/maps.ts         map metadata + tile/viewer URL builders + derived stats
   data/mods.ts         mod metadata
   styles/app.css       theme tokens and the CSS motifs (chunk grid, conveyor, hazard)
