@@ -1,8 +1,8 @@
 import { Outlet } from 'react-router-dom'
 
 const NAV = [
-  { href: '#maps', label: 'Maps' },
   { href: '#mods', label: 'Mods' },
+  { href: '#maps', label: 'Maps' },
   { href: '#rig', label: 'Rig' },
   { href: '#scrap', label: 'Scrap' },
 ]

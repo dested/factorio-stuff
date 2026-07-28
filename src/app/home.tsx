@@ -285,11 +285,12 @@ function ModCard({ mod }: { mod: Mod }) {
 
 export function HomePage() {
   const [feature, ...rest] = MAPS
+  // Order follows the page: mods first, then the maps numbers, then the engine.
   const stats = [
+    { value: MODS.length.toString(), unit: '', label: 'Mods built' },
     { value: Math.round(totalHours(MAPS)).toString(), unit: 'h', label: 'In-game time' },
     { value: MAPS.length.toString(), unit: '', label: 'Renders' },
     { value: worldCount(MAPS).toString(), unit: '', label: 'Distinct worlds' },
-    { value: MODS.length.toString(), unit: '', label: 'Mods built' },
     { value: GAME_VERSION, unit: '', label: 'Engine' },
   ]
 
@@ -297,14 +298,14 @@ export function HomePage() {
     <div id="top">
       {/* Hero */}
       <section className="mx-auto max-w-6xl px-5 pt-16 pb-14 sm:px-8 sm:pt-24">
-        <p className="label">Mapshot renders · Lua mods · one dead experiment</p>
+        <p className="label">Lua mods · mapshot renders · one dead experiment</p>
         <h1 className="mt-6 max-w-3xl text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-6xl">
           Everything I have built in Factorio.
         </h1>
         <p className="text-muted mt-6 max-w-2xl text-lg leading-relaxed">
-          Seven rendered factories you can pan and zoom at full resolution, four mods that turn the
-          game into something else, and one experiment whose README is an apology. Every number
-          about the maps was read out of the save's own metadata, not estimated.
+          Four mods that turn the game into something else, seven rendered factories you can pan and
+          zoom at full resolution, and one experiment whose README is an apology. Every number about
+          the maps was read out of the save's own metadata, not estimated.
         </p>
 
         <dl className="border-line mt-12 grid grid-cols-2 border-t border-l sm:grid-cols-3 lg:grid-cols-5">
@@ -324,9 +325,24 @@ export function HomePage() {
 
       <Conveyor />
 
-      {/* Maps */}
+      {/* Mods */}
       <section className="mx-auto max-w-6xl px-5 pt-16 sm:px-8 sm:pt-20">
-        <SectionHead id="maps" index="01" title="The maps">
+        <SectionHead id="mods" index="01" title="Mods and scenarios">
+          Factorio ships a Lua API good enough to build a different game on top of it. Four attempts
+          in two lineages — a tower defense and a Bed Wars — each built once, then rebuilt from
+          scratch when the first version made it obvious what the design was actually about.
+        </SectionHead>
+
+        <div className="mt-10 grid gap-8 lg:grid-cols-2">
+          {MODS.map((m) => (
+            <ModCard key={m.repo} mod={m} />
+          ))}
+        </div>
+      </section>
+
+      {/* Maps */}
+      <section className="mx-auto max-w-6xl px-5 pt-24 sm:px-8">
+        <SectionHead id="maps" index="02" title="The maps">
           Rendered with the mapshot mod, which walks a save and writes out a Leaflet tile pyramid —
           up to seven zoom levels of 1024px JPEGs per factory. They have been served from the
           dested.com CDN for years and still are; these cards are only the front door. Each preview
@@ -338,21 +354,6 @@ export function HomePage() {
         <div className="mt-8 grid gap-8 md:grid-cols-2">
           {rest.map((m) => (
             <MapCard key={m.slug} map={m} />
-          ))}
-        </div>
-      </section>
-
-      {/* Mods */}
-      <section className="mx-auto max-w-6xl px-5 pt-24 sm:px-8">
-        <SectionHead id="mods" index="02" title="Mods and scenarios">
-          Factorio ships a Lua API good enough to build a different game on top of it. Four attempts
-          in two lineages — a tower defense and a Bed Wars — each built once, then rebuilt from
-          scratch when the first version made it obvious what the design was actually about.
-        </SectionHead>
-
-        <div className="mt-10 grid gap-8 lg:grid-cols-2">
-          {MODS.map((m) => (
-            <ModCard key={m.repo} mod={m} />
           ))}
         </div>
       </section>
